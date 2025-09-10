@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Cadastro de Clientes</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family: Arial, sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#222}
+    h1{color:#0b5;}
+    form{background:#f7f7f7;padding:16px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+    label{display:block;margin-top:10px;font-weight:600}
+    input[type=text], input[type=email]{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px}
+    button{margin-top:12px;padding:10px 14px;border:0;border-radius:8px;background:#007bff;color:#fff;cursor:pointer}
+    .msg{margin:12px 0;padding:10px;border-radius:6px}
+    .error{background:#ffe6e6;color:#900}
+    .success{background:#e6ffef;color:#064}
+    table{width:100%;border-collapse:collapse;margin-top:20px}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+    .actions a{color:#b00;text-decoration:none;margin-right:8px}
+    .confirm-btn{color:#fff;background:#d9534f;padding:6px 8px;border-radius:6px;text-decoration:none}
+  </style>
+  <script>
+    function confirmDelete(nome, id) {
+      if (confirm("Confirma excluir o cliente: " + nome + " ?")) {
+        window.location.href = 'delete.php?id=' + encodeURIComponent(id);
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Cadastro de Clientes</h1>
+
+
+   <?php if (!empty($errors)): ?>
+    <div class="msg error">
+      <ul style="margin:0;padding-left:18px;">
+        <?php foreach ($errors as $e): ?><li><?=htmlspecialchars($e)?></li><?php endforeach; ?>
+      </ul>
+    </div>
+  <?php endif; ?>
+
+  <?php if ($success): ?>
+    <div class="msg success"><?=htmlspecialchars($success)?></div>
+  <?php endif; ?>
+
+  <form method="post" action="index.php">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" type="text" value="<?=isset($nome) ? htmlspecialchars($nome) : ''?>" required>
+
+    <label for="cidade">Cidade</label>
+    <input id="cidade" name="cidade" type="text" value="<?=isset($cidade) ? htmlspecialchars($cidade) : ''?>" required>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="<?=isset($email) ? htmlspecialchars($email) : ''?>" required>
+
+    <button type="cadastro.html">Cadastrar Cliente</button>
+  </form>
+
+  <h2>Lista de Clientes (<?=count($clients)?>)</h2>
+
+  <?php if (empty($clients)): ?>
+    <p>Nenhum cliente cadastrado ainda.</p>
+  <?php else: ?>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>Cidade</th>
+          <th>Email</th>
+          <th>Cadastrado em</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($clients as $c): ?>
+          <tr>
+            <td><?=htmlspecialchars($c['id'])?></td>
+            <td><?=htmlspecialchars($c['nome'])?></td>
+            <td><?=htmlspecialchars($c['cidade'])?></td>
+            <td><?=htmlspecialchars($c['email'])?></td>
+            <td><?=htmlspecialchars($c['created_at'])?></td>
+            <td class="actions">
+              <!-- link que executa confirmação via JS -->
+              <a href="javascript:void(0)" onclick="confirmDelete('<?=addslashes(htmlspecialchars($c['nome']))?>', <?= (int)$c['id'] ?>)" class="confirm-btn">Excluir</a>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  <?php endif; ?>
+
+</body>
+</html>
